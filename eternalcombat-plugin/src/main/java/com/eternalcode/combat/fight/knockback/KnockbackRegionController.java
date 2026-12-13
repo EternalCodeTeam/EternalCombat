@@ -20,7 +20,6 @@ import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.vehicle.VehicleMoveEvent;
-import static com.eternalcode.combat.FoliaChecker.isFolia;
 
 public class KnockbackRegionController implements Listener {
 
@@ -115,6 +114,7 @@ public class KnockbackRegionController implements Listener {
             return;
         }
 
+        assert event.getHitBlock() != null;
         Optional<Region> regionOptional = this.regionProvider.getRegion(event.getHitBlock().getLocation());
         if (regionOptional.isEmpty()) {
             return;
