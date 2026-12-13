@@ -1,5 +1,6 @@
 package com.eternalcode.combat.fight.knockback;
 
+import com.eternalcode.combat.FoliaChecker;
 import com.eternalcode.combat.fight.FightManager;
 import com.eternalcode.combat.fight.event.FightTagEvent;
 import com.eternalcode.combat.notification.NoticeService;
@@ -9,14 +10,17 @@ import java.time.Duration;
 import java.util.Optional;
 import org.bukkit.Location;
 import org.bukkit.Server;
+import org.bukkit.entity.EnderPearl;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.vehicle.VehicleMoveEvent;
+import static com.eternalcode.combat.FoliaChecker.isFolia;
 
 public class KnockbackRegionController implements Listener {
 
@@ -89,6 +93,40 @@ public class KnockbackRegionController implements Listener {
                 .notice(config -> config.messagesSettings.cantEnterOnRegion)
                 .send();
         }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onFoliaPearlHit(ProjectileHitEvent event) {
+
+        // folia does not render player teleport event on pearl throw. Instead, let's cancel pearl landing when it's in combat region
+        if (!FoliaChecker.isFolia()) {
+            return;
+        }
+
+        if (!(event.getEntity() instanceof EnderPearl pearl)) {
+            return;
+        }
+
+        if (!(pearl.getShooter() instanceof Player player)) {
+            return;
+        }
+
+        if (!this.fightManager.isInCombat(player.getUniqueId())) {
+            return;
+        }
+
+        Optional<Region> regionOptional = this.regionProvider.getRegion(event.getHitBlock().getLocation());
+        if (regionOptional.isEmpty()) {
+            return;
+        }
+
+        event.setCancelled(true);
+        pearl.remove();
+
+        this.noticeService.create()
+            .player(player.getUniqueId())
+            .notice(config -> config.messagesSettings.cantEnterOnRegion)
+            .send();
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
