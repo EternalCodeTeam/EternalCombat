@@ -20,4 +20,13 @@ tasks {
         downloadPlugins.modrinth("LuckPerms", "v5.5.53-bukkit")
         downloadPlugins.modrinth("GriefPrevention", Versions.GRIEF_PREVENTION)
     }
+
+    runPaper.folia.registerTask {
+        javaLauncher.set(javaToolchains.launcherFor {
+            languageVersion.set(JavaLanguageVersion.of(25))
+        })
+        minecraftVersion("26.3")
+
+        downloadPlugins.modrinth("PacketEvents", "${Versions.PACKETEVENTS}+spigot")
+    }
 }
