@@ -56,7 +56,7 @@ public class PluginConfig extends OkaeriConfig {
     @Comment({
         " ",
         "# Settings related to item cooldowns.",
-        "# Set a cooldown for any item used during combat."
+        "# Set a cooldown for any item, only during combat or all the time."
     })
     public ItemCooldownSettings itemCooldown = new ItemCooldownSettings();
 

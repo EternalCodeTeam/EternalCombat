@@ -10,14 +10,26 @@ import org.bukkit.Material;
 
 public class ItemCooldownSettings extends OkaeriConfig {
 
-    @Comment("# Set to true to enable item cooldowns during combat")
+    @Comment("# Set to true to enable item cooldowns")
     public boolean enabled = false;
 
     @Comment({
-        "# Items that go on cooldown after being used during combat, in format: MATERIAL: \"duration\"",
+        "# Should cooldowns start only during combat?",
+        "# Set to false to make them work all the time, even without a fight"
+    })
+    public boolean onlyDuringCombat = true;
+
+    @Comment({
+        "# Should cooldowns be cleared when the combat ends?",
+        "# Set to false to keep them until their time runs out, even after rejoining the server",
+        "# Works only if onlyDuringCombat is set to true, otherwise cooldowns are never cleared early"
+    })
+    public boolean clearAfterCombat = true;
+
+    @Comment({
+        "# Items that go on cooldown after being used, in format: MATERIAL: \"duration\"",
         "# An item is used when a player hits with it, eats, drinks, throws, shoots, places it or mines with it",
         "# While on cooldown, the item can't be used with right click and can't deal melee damage",
-        "# Cooldowns are cleared when the combat ends",
         "# Ender pearls, riptide tridents and spear lunges have their own cooldowns in the sections above",
         "# List of materials: https://jd.papermc.io/paper/org/bukkit/Material.html"
     })

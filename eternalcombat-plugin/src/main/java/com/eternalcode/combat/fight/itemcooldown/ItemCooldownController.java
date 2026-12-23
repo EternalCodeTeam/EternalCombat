@@ -21,7 +21,9 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerStatisticIncrementEvent;
 import org.bukkit.inventory.ItemStack;
 
@@ -70,18 +72,13 @@ public class ItemCooldownController implements Listener {
 
         Player player = event.getPlayer();
         UUID playerId = player.getUniqueId();
-        if (!this.fightManager.isInCombat(playerId)) {
+        if (this.pluginConfig.itemCooldown.onlyDuringCombat && !this.fightManager.isInCombat(playerId)) {
             return;
         }
 
         this.itemCooldownService.startCooldown(playerId, material, cooldown);
 
-        this.scheduler.run(player, () -> {
-            Duration remaining = this.itemCooldownService.getRemainingCooldown(playerId, material);
-            if (!remaining.isZero()) {
-                player.setCooldown(material, this.toTicks(remaining));
-            }
-        });
+        this.scheduler.run(player, () -> this.showCooldown(player, material));
     }
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -117,6 +114,10 @@ public class ItemCooldownController implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     void onUntag(FightUntagEvent event) {
+        if (!this.shouldClearAfterCombat()) {
+            return;
+        }
+
         UUID playerId = event.getPlayer();
         Set<Material> materials = this.itemCooldownService.clearCooldowns(playerId);
         Player player = this.server.getPlayer(playerId);
@@ -130,7 +131,24 @@ public class ItemCooldownController implements Listener {
 
     @EventHandler
     void onQuit(PlayerQuitEvent event) {
-        this.itemCooldownService.clearCooldowns(event.getPlayer().getUniqueId());
+        UUID playerId = event.getPlayer().getUniqueId();
+
+        if (this.shouldClearAfterCombat()) {
+            this.itemCooldownService.clearCooldowns(playerId);
+            return;
+        }
+
+        this.itemCooldownService.removeExpiredCooldowns(playerId);
+    }
+
+    @EventHandler
+    void onJoin(PlayerJoinEvent event) {
+        this.showCooldowns(event.getPlayer());
+    }
+
+    @EventHandler
+    void onRespawn(PlayerRespawnEvent event) {
+        this.showCooldowns(event.getPlayer());
     }
 
     private boolean isBlocked(Player player, Material material) {
@@ -140,7 +158,11 @@ public class ItemCooldownController implements Listener {
 
         UUID playerId = player.getUniqueId();
         Duration remaining = this.itemCooldownService.getRemainingCooldown(playerId, material);
-        if (remaining.isZero() || !this.fightManager.isInCombat(playerId)) {
+        if (remaining.isZero()) {
+            return false;
+        }
+
+        if (this.shouldClearAfterCombat() && !this.fightManager.isInCombat(playerId)) {
             return false;
         }
 
@@ -151,6 +173,28 @@ public class ItemCooldownController implements Listener {
             .send();
 
         return true;
+    }
+
+    private boolean shouldClearAfterCombat() {
+        return this.pluginConfig.itemCooldown.onlyDuringCombat && this.pluginConfig.itemCooldown.clearAfterCombat;
+    }
+
+    private void showCooldowns(Player player) {
+        Set<Material> materials = this.itemCooldownService.getMaterials(player.getUniqueId());
+
+        if (!this.pluginConfig.itemCooldown.enabled || materials.isEmpty()) {
+            return;
+        }
+
+        this.scheduler.run(player, () -> materials.forEach(material -> this.showCooldown(player, material)));
+    }
+
+    private void showCooldown(Player player, Material material) {
+        Duration remaining = this.itemCooldownService.getRemainingCooldown(player.getUniqueId(), material);
+
+        if (!remaining.isZero()) {
+            player.setCooldown(material, this.toTicks(remaining));
+        }
     }
 
     private int toTicks(Duration duration) {

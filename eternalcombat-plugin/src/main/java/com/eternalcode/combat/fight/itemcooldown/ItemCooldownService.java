@@ -29,6 +29,19 @@ public class ItemCooldownService {
         return remaining.isNegative() ? Duration.ZERO : remaining;
     }
 
+    public Set<Material> getMaterials(UUID player) {
+        return Set.copyOf(this.cooldowns.getOrDefault(player, Map.of()).keySet());
+    }
+
+    public void removeExpiredCooldowns(UUID player) {
+        Instant now = Instant.now();
+
+        this.cooldowns.computeIfPresent(player, (key, materials) -> {
+            materials.values().removeIf(expiration -> !expiration.isAfter(now));
+            return materials.isEmpty() ? null : materials;
+        });
+    }
+
     public Set<Material> clearCooldowns(UUID player) {
         Map<Material, Instant> removed = this.cooldowns.remove(player);
         return removed == null ? Set.of() : removed.keySet();
