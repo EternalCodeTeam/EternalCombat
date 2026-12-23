@@ -41,6 +41,8 @@ import com.eternalcode.combat.fight.effect.FightEffectController;
 import com.eternalcode.combat.fight.effect.FightEffectService;
 import com.eternalcode.combat.fight.effect.FightEffectServiceImpl;
 import com.eternalcode.combat.fight.firework.FireworkController;
+import com.eternalcode.combat.fight.itemcooldown.ItemCooldownController;
+import com.eternalcode.combat.fight.itemcooldown.ItemCooldownService;
 import com.eternalcode.combat.fight.knockback.KnockbackMountController;
 import com.eternalcode.combat.fight.knockback.KnockbackRegionController;
 import com.eternalcode.combat.fight.knockback.KnockbackService;
@@ -155,6 +157,7 @@ public final class CombatPlugin extends JavaPlugin implements EternalCombatApi {
         KnockbackService knockbackService = new KnockbackService(pluginConfig, scheduler, regionProvider);
 
         SpearService spearService = new SpearServiceImpl(pluginConfig.spear);
+        ItemCooldownService itemCooldownService = new ItemCooldownService();
 
         this.liteCommands = LiteBukkitFactory.builder(FALLBACK_PREFIX, this, server)
             .message(LiteBukkitMessages.PLAYER_NOT_FOUND, pluginConfig.messagesSettings.playerNotFound)
@@ -197,6 +200,7 @@ public final class CombatPlugin extends JavaPlugin implements EternalCombatApi {
             new PlaceBlockBlocker(this.fightManager, noticeService, pluginConfig),
             new PearlController(pluginConfig, this.pearlService, noticeService, fightManager),
             new TridentController(pluginConfig, noticeService, this.fightManager, this.tridentService, server),
+            new ItemCooldownController(pluginConfig, itemCooldownService, this.fightManager, noticeService, scheduler, server),
             new DeathFlareController(pluginConfig, server, scheduler, this),
             new DeathLightningController(pluginConfig, server),
             new UpdaterNotificationController(updaterService, pluginConfig, miniMessage),

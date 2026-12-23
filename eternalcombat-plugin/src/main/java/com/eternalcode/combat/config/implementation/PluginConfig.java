@@ -4,6 +4,7 @@ import com.eternalcode.combat.border.BorderSettings;
 import com.eternalcode.combat.fight.death.DeathSettings;
 import com.eternalcode.combat.fight.drop.DropSettings;
 import com.eternalcode.combat.fight.effect.FightEffectSettings;
+import com.eternalcode.combat.fight.itemcooldown.ItemCooldownSettings;
 import com.eternalcode.combat.fight.knockback.KnockbackSettings;
 import com.eternalcode.combat.fight.pearl.PearlSettings;
 import com.eternalcode.combat.fight.spear.SpearSettings;
@@ -51,6 +52,13 @@ public class PluginConfig extends OkaeriConfig {
         "# Set cooldown for spear lunging"
     })
     public SpearSettings spear = new SpearSettings();
+
+    @Comment({
+        " ",
+        "# Settings related to item cooldowns.",
+        "# Set a cooldown for any item, only during combat or all the time."
+    })
+    public ItemCooldownSettings itemCooldown = new ItemCooldownSettings();
 
     @Comment({
         " ",
