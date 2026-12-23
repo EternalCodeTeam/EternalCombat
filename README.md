@@ -74,6 +74,7 @@ fair, heart-pounding battles that keep players on their toes. Here’s a rundown
   | Commands             | Whitelist or blacklist specific commands in combat.             |
   | Damage & Projectiles | Customize damage causes and projectile tagging settings.        |
   | Ender Pearls         | Add cooldowns to pearl usage in fights.                         |
+  | Item Cooldowns       | Set a cooldown for any item used in fights.                     |
   | Block Placement      | Enable or disable block placement during combat.                |
   | Drop Rates           | Set a percentage of items dropped by defeated players.          |
   | Temporary Effects    | Apply special effects to players in combat for added intensity. |
